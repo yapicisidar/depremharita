@@ -121,7 +121,8 @@ export function duzlemAlan(p) {
 }
 
 /* ---------- Parsel ---------- */
-export function parselKaydir(ist, koseler, t0, t1, itrf) {
+// tk: verilen köşe koordinatlarının ait olduğu epok. t0 ve t1 konumları buradan ileri/geri hesaplanır.
+export function parselKaydir(ist, koseler, t0, t1, itrf, tk = t0) {
   const lat0 = koseler.reduce((a, k) => a + k[0], 0) / koseler.length, lon0 = koseler.reduce((a, k) => a + k[1], 0) / koseler.length;
   const h = hizBul(ist, lat0, lon0);
   if (!h) return null;
@@ -131,13 +132,14 @@ export function parselKaydir(ist, koseler, t0, t1, itrf) {
     const [x, y] = yerelKm(lat0, lon0, lat, lon);
     const p = itrf ? avrasyaHizi(lat, lon) : p0;
     const de = ((h.ve + h.grad[0] * x + h.grad[1] * y + p.ve) * dt) / 1000, dn = ((h.vn + h.grad[2] * x + h.grad[3] * y + p.vn) * dt) / 1000;
-    const yeni = otele(lat, lon, de, dn);
-    return { eski: [lat, lon], yeni, de, dn, tmEski: tm(lat, lon, d0), tmYeni: tm(...yeni, d0) };
+    const konum = (t) => otele(lat, lon, (de / dt) * (t - tk), (dn / dt) * (t - tk));
+    const eski = konum(t0), yeni = konum(t1);
+    return { verilen: [lat, lon], eski, yeni, de, dn, konum, tmEski: tm(...eski, d0), tmYeni: tm(...yeni, d0) };
   });
   const ve = h.ve + p0.ve, vn = h.vn + p0.vn, hiz = Math.hypot(ve, vn);
   const a0 = duzlemAlan(kose.map((k) => k.tmEski)), a1 = duzlemAlan(kose.map((k) => k.tmYeni));
   return {
-    h, ve, vn, hiz, dt, dom: d0, merkez: [lat0, lon0], kose,
+    h, ve, vn, hiz, dt, tk, dom: d0, merkez: [lat0, lon0], kose,
     semt: (Math.atan2(ve, vn) / D + 360) % 360,
     kayma: (hiz * Math.abs(dt)) / 1000, // m
     sKayma: hiz ? (Math.hypot(ve * h.se, vn * h.sn) / hiz) * Math.abs(dt) / 1000 : 0,

@@ -73,6 +73,20 @@ function zeminSec() {
   (uyduAcik ? sokak : uyduKatman).remove();
   (uyduAcik ? uyduKatman : sokak).addTo(harita);
 }
+/* Parsel animasyonunda zemin kayar; kenarda boşluk kalmasın diye o sırada çevreden fazladan karo yüklenir. */
+let zeminPay = 0;
+const zeminKatmanlari = [sokak, ...uyduKatman.getLayers()];
+for (const k of zeminKatmanlari) {
+  const asil = k._getTiledPixelBounds;
+  k._getTiledPixelBounds = function (m) { const b = asil.call(this, m); return zeminPay ? L.bounds(b.min.subtract([zeminPay, zeminPay]), b.max.add([zeminPay, zeminPay])) : b; };
+}
+function zemin(x, y, acik) {
+  for (const ad of ['tilePane', 'uydu']) harita.getPane(ad).style.transform = x || y ? `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)` : '';
+  const pay = acik ? 256 : 0;
+  if (pay === zeminPay) return;
+  zeminPay = pay;
+  for (const k of zeminKatmanlari) if (harita.hasLayer(k)) k._update();
+}
 zeminSec();
 
 /* ---------- Faylar ---------- */
@@ -344,7 +358,7 @@ function renkYenile() { fayKatmani?.setStyle(fayStili); ciz(); hava.temaDegisti(
 $('uydu').addEventListener('click', () => {
   uyduAcik = !uyduAcik;
   try { localStorage.setItem('uydu', uyduAcik ? '1' : '0'); } catch {}
-  zeminSec(); renkYenile();
+  zeminSec(); renkYenile(); parsel.zeminDegisti();
 });
 dar.addEventListener('change', () => { panelAc(false); harita.invalidateSize(); turkiyeyeSig(); durum.oynatT = null; oynatDur(); ciz(); });
 
@@ -360,4 +374,4 @@ for (const [n, [s]] of sekmeler.entries()) {
 
 oynatSimge(); ciz(); faylariYukle(); al();
 const hava = havaKur({ L, harita, css, el, $, bildir, azHareket, dar, gitNokta });
-const parsel = parselKur({ L, harita, css, el, $, bildir, dar, azHareket, panelAc, faylar: () => fayKatmani?.toGeoJSON().features });
+const parsel = parselKur({ L, harita, css, el, $, bildir, dar, azHareket, panelAc, faylar: () => fayKatmani?.toGeoJSON().features, uyduMu: () => uyduAcik, zemin });

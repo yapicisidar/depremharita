@@ -77,6 +77,8 @@
       </details>
       <details><summary>&Ouml;rnek parseller (kurgusal)</summary><div class="dugmeler" id="p-ornekler"></div></details>
       <div class="epok"><label>Ba&#351;lang&#305;&ccedil; epo&#287;u<input id="p-baslangic" inputmode="decimal" value="2005.0"></label><label>Biti&#351; epo&#287;u<input id="p-bitis" inputmode="decimal"></label></div>
+      <label class="koord">Köşe koordinatları hangi tarihe ait?
+        <select id="p-koord"><option value="goruntu">Uydu görüntüsünün tarihi</option><option value="baslangic">Başlangıç epoğu (eski kayıt)</option><option value="bitis">Bitiş epoğu (yeni ölçü)</option></select></label>
       <fieldset class="ref"><legend>Referans</legend>
         <label><input type="radio" name="ref" id="p-itrf" checked><span>ITRF2014<small>Koordinat epo&#287;u fark&#305; i&ccedil;in</small></span></label>
         <label><input type="radio" name="ref" id="p-avrasya"><span>Avrasya sabit<small>Anadolu'nun tektonik hareketi i&ccedil;in</small></span></label>
@@ -119,7 +121,7 @@
 <section id="p-serit" aria-label="Parsel kayması, yıl yıl">
   <button id="p-oynat" type="button" class="kare"></button>
   <div class="p-orta">
-    <div id="p-cubuklar" aria-hidden="true"></div>
+    <div class="p-kap"><div id="p-cubuklar" aria-hidden="true"></div><i id="p-goruntu" hidden></i></div>
     <input id="p-kaydir" type="range" min="0" max="1000" value="0" aria-label="Yıl">
   </div>
   <div class="p-okuma"><strong id="p-serit-yil"></strong><b id="p-serit-miktar"></b><small id="p-serit-hiz"></small></div>
