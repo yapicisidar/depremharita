@@ -24,6 +24,12 @@
     </header>
     <p id="durum" role="status"><i></i><span>Veriler alınıyor</span><button id="yenile" type="button">Yenile</button></p>
 
+    <div class="sekmeler" role="tablist" aria-label="Panel">
+      <button type="button" role="tab" id="s-deprem" aria-controls="p-deprem" aria-selected="true">Depremler</button>
+      <button type="button" role="tab" id="s-hava" aria-controls="p-hava" aria-selected="false">Hava durumu</button>
+    </div>
+
+    <div id="p-deprem" role="tabpanel" aria-labelledby="s-deprem">
     <button id="en-buyuk" type="button" hidden>
       <strong id="eb-m"></strong>
       <span><small>Son 24 saatin en büyüğü</small><b id="eb-yer"></b><em id="eb-zaman"></em></span>
@@ -43,10 +49,23 @@
     <div class="liste-bas"><h2 id="sayac">Depremler</h2>
       <select id="sirala" aria-label="Sıralama"><option value="zaman">En yeni</option><option value="buyukluk">En büyük</option></select></div>
     <ol id="liste"></ol>
+    </div>
+
+    <div id="p-hava" role="tabpanel" aria-labelledby="s-hava" hidden>
+      <p id="hava-durum" role="status"><i></i><span></span><button id="hava-yenile" type="button">Yenile</button></p>
+      <label class="anahtar"><input id="ruzgar-ac" type="checkbox" checked><span class="ornek ruzgar"></span>R&uuml;zg&acirc;r animasyonu</label>
+      <label class="anahtar"><input id="yagis-ac" type="checkbox" checked><span class="ornek yagis"></span>Ya&#287;mur ve kar</label>
+      <label class="anahtar"><input id="sehir-ac" type="checkbox" checked><span class="ornek sicak">12&deg;</span>&#350;ehir s&#305;cakl&#305;klar&#305;</label>
+      <div class="hiz" aria-label="R&uuml;zg&acirc;r &ccedil;izgisi kal&#305;nl&#305;&#287;&#305;"><span><i></i>0&ndash;15</span><span><i></i>15&ndash;35</span><span><i></i>35&ndash;55</span><span><i></i>55+ km/sa</span></div>
+      <dl id="hava-ozet"></dl>
+      <p id="hava-yagan"></p>
+      <ul id="hava-liste"></ul>
+    </div>
 
     <footer>
       <p>Deprem verisi: Boğaziçi Üniversitesi Kandilli Rasathanesi ve DAE, BDTİM. Hızlı çözümlerdir, yapay sarsıntı analizi yapılmamıştır. Son 500 kaydı kapsar.</p>
       <p>Faylar: <a href="https://github.com/GEMScienceTools/gem-global-active-faults" target="_blank" rel="noopener">GEM Global Active Faults</a> (Styron ve Pagani, 2020), CC BY-SA 4.0; Türkiye çevresine kırpıldı. Fay adı etiketleri yaklaşıktır.</p>
+      <p>Hava: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). Hava modeli tahminidir, yakla&#351;&#305;k 75 km aral&#305;kl&#305; noktalardan ara de&#287;erlenir; &ouml;l&ccedil;&uuml;m veya radar de&#287;ildir.</p>
       <p>Bu site resmî bir uyarı sistemi değildir. Acil durumda 112'yi arayın.</p>
     </footer>
   </div>

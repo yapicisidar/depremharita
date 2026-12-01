@@ -1,4 +1,5 @@
 import { cozumle } from './kandilli.js';
+import { havaKur } from './hava.js';
 
 const $ = (id) => document.getElementById(id);
 const SAAT = 3600e3;
@@ -46,7 +47,7 @@ L.control.zoom({ position: 'topright', zoomInTitle: 'Yakınlaştır', zoomOutTit
 const sinir = [[35.7, 25.7], [42.2, 44.9]];
 function turkiyeyeSig(canli = false) {
   harita.fitBounds(sinir, dar.matches
-    ? { paddingTopLeft: [8, 20], paddingBottomRight: [8, 230], animate: canli }
+    ? { paddingTopLeft: [8, 20], paddingBottomRight: [8, 280], animate: canli }
     : { paddingTopLeft: [390, 20], paddingBottomRight: [20, 120], animate: canli });
 }
 turkiyeyeSig();
@@ -101,7 +102,7 @@ function isaret(d) {
   let i = isaretler.get(d.id);
   if (!i) {
     i = L.circleMarker([d.enlem, d.boylam], { pane: 'depremler', renderer: cizici, radius: yaricap(d.buyukluk), weight: 1, fillOpacity: 0.82 });
-    i.bindPopup(() => kart(i.deprem), { autoPanPaddingTopLeft: dar.matches ? [10, 10] : [390, 10], autoPanPaddingBottomRight: dar.matches ? [10, 230] : [60, 120] });
+    i.bindPopup(() => kart(i.deprem), { autoPanPaddingTopLeft: dar.matches ? [10, 10] : [390, 10], autoPanPaddingBottomRight: dar.matches ? [10, 270] : [60, 120] });
     i.on('popupopen', () => sec(d.id)).on('popupclose', () => sec(null));
     isaretler.set(d.id, i);
   }
@@ -120,12 +121,15 @@ function git(d) {
   if (d.zaman < baslangic()) durum.saat = 0;
   durum.kapali.delete(sinif(d.buyukluk));
   ciz();
-  if (dar.matches) panelAc(false);
-  const z = Math.max(harita.getZoom(), 8);
-  const kayma = dar.matches ? [0, 100] : [-186, 40];
-  const hedef = harita.unproject(harita.project([d.enlem, d.boylam], z).add(kayma), z);
-  harita.setView(hedef, z, { animate: !azHareket.matches });
+  gitNokta(d.enlem, d.boylam, 8);
   isaret(d).openPopup();
+}
+function gitNokta(enlem, boylam, enAzZoom) {
+  if (dar.matches) panelAc(false);
+  const z = Math.max(harita.getZoom(), enAzZoom);
+  const kayma = dar.matches ? [0, 100] : [-186, 40];
+  const hedef = harita.unproject(harita.project([enlem, boylam], z).add(kayma), z);
+  harita.setView(hedef, z, { animate: !azHareket.matches });
 }
 
 const sonZaman = () => Date.now();
@@ -316,8 +320,18 @@ $('tema').addEventListener('click', () => {
   tema = tema === 'light' ? 'dark' : 'light';
   document.documentElement.dataset.theme = tema;
   try { localStorage.setItem('tema', tema); } catch {}
-  fayKatmani?.setStyle(fayStili); ciz();
+  fayKatmani?.setStyle(fayStili); ciz(); hava.temaDegisti();
 });
 dar.addEventListener('change', () => { panelAc(false); harita.invalidateSize(); turkiyeyeSig(); durum.oynatT = null; oynatDur(); ciz(); });
 
+const sekmeler = [['s-deprem', 'p-deprem'], ['s-hava', 'p-hava']];
+function sekmeSec(id) {
+  for (const [s, p] of sekmeler) { $(s).setAttribute('aria-selected', String(s === id)); $(s).tabIndex = s === id ? 0 : -1; $(p).hidden = s !== id; }
+}
+for (const [n, [s]] of sekmeler.entries()) {
+  $(s).addEventListener('click', () => sekmeSec(s));
+  $(s).addEventListener('keydown', (e) => { if (/^Arrow(Left|Right)$/.test(e.key)) { const d = sekmeler[1 - n][0]; sekmeSec(d); $(d).focus(); } });
+}
+
 oynatSimge(); ciz(); faylariYukle(); al();
+const hava = havaKur({ L, harita, css, el, $, bildir, azHareket, dar, gitNokta });
