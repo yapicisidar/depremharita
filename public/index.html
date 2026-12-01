@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Türkiye Deprem Haritası</title>
+<meta name="description" content="Kandilli Rasathanesi verileriyle Türkiye'deki son depremler ve aktif fay hatları.">
+<meta name="theme-color" content="#12171a">
+<link rel="icon" href="simge.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..110,400..800&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin>
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<div id="harita" aria-label="Deprem haritası"></div>
+
+<aside id="panel" aria-label="Deprem listesi ve filtreler">
+  <button id="tutamak" type="button" aria-expanded="false" aria-controls="panel-ic"><span></span><b class="gizli">Listeyi aç veya kapat</b></button>
+  <div id="panel-ic">
+    <header>
+      <h1>Türkiye Deprem Haritası</h1>
+      <button id="tema" type="button" class="kare" aria-label="Açık veya koyu tema"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg></button>
+    </header>
+    <p id="durum" role="status"><i></i><span>Veriler alınıyor</span><button id="yenile" type="button">Yenile</button></p>
+
+    <button id="en-buyuk" type="button" hidden>
+      <strong id="eb-m"></strong>
+      <span><small>Son 24 saatin en büyüğü</small><b id="eb-yer"></b><em id="eb-zaman"></em></span>
+    </button>
+
+    <div class="aralik" role="group" aria-label="Zaman aralığı">
+      <button type="button" data-saat="1">1 saat</button>
+      <button type="button" data-saat="24" aria-pressed="true">24 saat</button>
+      <button type="button" data-saat="72">3 gün</button>
+      <button type="button" data-saat="0">Tümü</button>
+    </div>
+
+    <div id="gosterge" role="group" aria-label="Büyüklük sınıfları"></div>
+
+    <label class="anahtar"><input id="fay-ac" type="checkbox" checked><span class="fay-ornek"></span>Aktif fay hatları</label>
+
+    <div class="liste-bas"><h2 id="sayac">Depremler</h2>
+      <select id="sirala" aria-label="Sıralama"><option value="zaman">En yeni</option><option value="buyukluk">En büyük</option></select></div>
+    <ol id="liste"></ol>
+
+    <footer>
+      <p>Deprem verisi: Boğaziçi Üniversitesi Kandilli Rasathanesi ve DAE, BDTİM. Hızlı çözümlerdir, yapay sarsıntı analizi yapılmamıştır. Son 500 kaydı kapsar.</p>
+      <p>Faylar: <a href="https://github.com/GEMScienceTools/gem-global-active-faults" target="_blank" rel="noopener">GEM Global Active Faults</a> (Styron ve Pagani, 2020), CC BY-SA 4.0; Türkiye çevresine kırpıldı. Fay adı etiketleri yaklaşıktır.</p>
+      <p>Bu site resmî bir uyarı sistemi değildir. Acil durumda 112'yi arayın.</p>
+    </footer>
+  </div>
+</aside>
+
+<section id="serit" aria-label="Zaman şeridi">
+  <button id="oynat" type="button" class="kare" aria-label="Depremleri sırayla oynat"></button>
+  <div id="serit-alan"><svg id="serit-svg" preserveAspectRatio="none"></svg><div id="imlec" hidden></div></div>
+  <output id="serit-zaman"></output>
+</section>
+
+<div id="bildirim" role="status" aria-live="polite" hidden></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin></script>
+<script type="module" src="uygulama.js"></script>
+</body>
+</html>
