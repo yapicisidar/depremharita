@@ -144,7 +144,7 @@ export function havaKur({ L, harita, css, el, $, bildir, azHareket, dar, gitNokt
       c.setTransform(oran, 0, 0, oran, 0, 0);
       L.DomUtil.setPosition(t, harita.containerPointToLayerPoint([0, 0]));
     }
-    renkR = css('--ruzgar'); renkY = css('--yagis'); renkK = css('--kar');
+    renkR = css('--ruzgar-h'); renkY = css('--yagis-h'); renkK = css('--kar-h');
     alanKur(); boya();
     ruzgarlar = Array.from({ length: Math.round(Math.min(850, (G * Y) / 1250)) }, () => yeniRuzgar());
     damlalar = yagisli.length ? Array.from({ length: Math.min(700, Math.round(yagisli.length * 0.9) + 20) }, () => yeniDamla()) : [];

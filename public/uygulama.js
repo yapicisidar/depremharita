@@ -56,13 +56,30 @@ for (const [ad, z] of [['faylar', 350], ['etiketler', 420], ['depremler', 450]])
 harita.getPane('etiketler').style.pointerEvents = 'none';
 
 // Karolar temaya göre stil.css içinde renklendirilir.
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıcıları' }).addTo(harita);
+const sokak = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıcıları' });
+/* Uydu: kendi bölmesinde, tema filtresinden etkilenmez. 18 üstünde kırsalda karo yok, büyütülür. */
+harita.createPane('uydu').style.zIndex = 205;
+const esri = (ad, ek) => L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/${ad}/MapServer/tile/{z}/{y}/{x}`, { pane: 'uydu', maxZoom: 19, maxNativeZoom: 18, ...ek });
+const uyduKatman = L.layerGroup([
+  esri('World_Imagery', { zIndex: 1, attribution: 'Powered by <a href="https://www.esri.com">Esri</a> | Esri, Vantor, Earthstar Geographics' }),
+  esri('Reference/World_Transportation', { zIndex: 2, opacity: 0.85 }),
+  esri('Reference/World_Boundaries_and_Places', { zIndex: 3 }),
+]);
+let uyduAcik = false;
+try { uyduAcik = localStorage.getItem('uydu') === '1'; } catch {}
+function zeminSec() {
+  document.documentElement.classList.toggle('uydu', uyduAcik);
+  $('uydu').setAttribute('aria-pressed', String(uyduAcik));
+  (uyduAcik ? sokak : uyduKatman).remove();
+  (uyduAcik ? uyduKatman : sokak).addTo(harita);
+}
+zeminSec();
 
 /* ---------- Faylar ---------- */
 const HAREKET = { Dextral: 'Sağ yanal atımlı', Sinistral: 'Sol yanal atımlı', Normal: 'Normal', Reverse: 'Ters', 'Dextral-Normal': 'Sağ yanal, normal bileşenli', 'Sinistral-Normal': 'Sol yanal, normal bileşenli', 'Dextral-Reverse': 'Sağ yanal, ters bileşenli', 'Sinistral-Reverse': 'Sol yanal, ters bileşenli', Subduction_Thrust: 'Dalma-batma bindirmesi' };
 const fayGrubu = L.layerGroup().addTo(harita);
 let fayKatmani;
-const fayStili = (f) => ({ color: css('--fay'), opacity: 0.8, weight: /^(Dextral|Sinistral)$/.test(f.properties.t) ? 2 : 1.2 });
+const fayStili = (f) => ({ color: css('--fay-h'), opacity: 0.8, weight: /^(Dextral|Sinistral)$/.test(f.properties.t) ? 2 : 1.2 });
 async function faylariYukle() {
   try {
     const y = await fetch('veri/faylar.geojson');
@@ -108,7 +125,7 @@ function isaret(d) {
     isaretler.set(d.id, i);
   }
   i.deprem = d;
-  const yeni = { radius: yaricap(d.buyukluk), color: css('--halka'), fillColor: css(`--m${sinif(d.buyukluk)}`) };
+  const yeni = { radius: yaricap(d.buyukluk), color: css('--halka-h'), fillColor: css(`--m${sinif(d.buyukluk)}`) };
   if (i.options.radius !== yeni.radius || i.options.color !== yeni.color || i.options.fillColor !== yeni.fillColor) i.setStyle(yeni);
   return i;
 }
@@ -321,7 +338,13 @@ $('tema').addEventListener('click', () => {
   tema = tema === 'light' ? 'dark' : 'light';
   document.documentElement.dataset.theme = tema;
   try { localStorage.setItem('tema', tema); } catch {}
-  fayKatmani?.setStyle(fayStili); ciz(); hava.temaDegisti(); parsel.temaDegisti();
+  renkYenile();
+});
+function renkYenile() { fayKatmani?.setStyle(fayStili); ciz(); hava.temaDegisti(); parsel.temaDegisti(); }
+$('uydu').addEventListener('click', () => {
+  uyduAcik = !uyduAcik;
+  try { localStorage.setItem('uydu', uyduAcik ? '1' : '0'); } catch {}
+  zeminSec(); renkYenile();
 });
 dar.addEventListener('change', () => { panelAc(false); harita.invalidateSize(); turkiyeyeSig(); durum.oynatT = null; oynatDur(); ciz(); });
 

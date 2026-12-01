@@ -59,7 +59,7 @@ export function parselKur({ L, harita, css, el, $, bildir, dar, azHareket, panel
   harita.on('click', (e) => { if (ciziliyor) { koseler.push([e.latlng.lat, e.latlng.lng]); taslak(); } });
   function taslak() {
     katman.clearLayers();
-    const o = { pane: 'parsel', interactive: false, color: css('--parsel'), weight: 2 };
+    const o = { pane: 'parsel', interactive: false, color: css('--parsel-h'), weight: 2 };
     if (koseler.length > 1) katman.addLayer(L.polyline(koseler, { ...o, dashArray: '5 4' }));
     for (const k of koseler) katman.addLayer(L.circleMarker(k, { ...o, radius: 4, fillOpacity: 1 }));
     $('p-bant-sayi').textContent = `${koseler.length} köşe`;
@@ -139,11 +139,11 @@ export function parselKur({ L, harita, css, el, $, bildir, dar, azHareket, panel
     const ham = s.kayma ? (0.9 * kosegen) / s.kayma : 1, us = 10 ** Math.floor(Math.log10(Math.max(1, ham)));
     kat = Math.max(1, Math.round(ham / us) * us);
     const o = { pane: 'parsel', interactive: false };
-    katman.addLayer(L.polygon(koseler, { ...o, color: css('--yazi'), weight: 2, dashArray: '6 4', fillOpacity: 0.06 }));
+    katman.addLayer(L.polygon(koseler, { ...o, color: css('--eski-h'), weight: 2, dashArray: '6 4', fillOpacity: 0.06 }));
     oynayan = {
-      izler: s.kose.map((k) => L.polyline([k.eski, k.eski], { ...o, color: css('--parsel'), weight: 1.5, opacity: 0.8 }).addTo(katman)),
-      noktalar: adimlar.map((a) => L.circleMarker(yer(s.merkez, a.oran), { ...o, radius: 2.5, stroke: false, fillColor: css('--parsel'), fillOpacity: 0 }).addTo(katman)),
-      sinir: L.polygon(koseler, { ...o, color: css('--parsel'), weight: 3, fillOpacity: 0.18 }).addTo(katman),
+      izler: s.kose.map((k) => L.polyline([k.eski, k.eski], { ...o, color: css('--parsel-h'), weight: 1.5, opacity: 0.8 }).addTo(katman)),
+      noktalar: adimlar.map((a) => L.circleMarker(yer(s.merkez, a.oran), { ...o, radius: 2.5, stroke: false, fillColor: css('--parsel-h'), fillOpacity: 0 }).addTo(katman)),
+      sinir: L.polygon(koseler, { ...o, color: css('--parsel-h'), weight: 3, fillOpacity: 0.18 }).addTo(katman),
       etiket: L.marker(s.merkez, { ...o, pane: 'parsel-yazi', keyboard: false, icon: L.divIcon({ className: 'yil-etiket', iconSize: null, html: '<span></span>' }) }).addTo(katman),
     };
     s.kose.forEach((k, i) => {
