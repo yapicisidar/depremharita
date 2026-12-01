@@ -86,6 +86,10 @@
         <p id="p-abarti" class="aciklama"></p>
         <ul id="p-uyari"></ul>
         <dl id="p-bilgi"></dl>
+        <details><summary>Yıl yıl kayma</summary>
+          <p class="aciklama">Toplam kayma sabit hız varsayımıyla yıllara eşit dağıtılır, kesirli yıllar oranlı pay alır. Gerçek hareket mevsimsel etkiler ve depremlerle yıldan yıla değişebilir.</p>
+          <div class="tablo"><table><thead><tr><th>Yıl</th><th>O yıl</th><th>Toplam</th></tr></thead><tbody id="p-yillar"></tbody></table></div>
+        </details>
         <h3 id="p-tablo-bas"></h3>
         <div class="tablo"><table><thead><tr><th>No</th><th>Y eski</th><th>X eski</th><th>Y yeni</th><th>X yeni</th></tr></thead><tbody id="p-tablo"></tbody></table></div>
         <div class="dugmeler"><button type="button" id="p-ekle">Kar&#351;&#305;la&#351;t&#305;rmaya ekle</button><button type="button" id="p-csv">CSV indir</button></div>
@@ -108,6 +112,16 @@
   <button id="oynat" type="button" class="kare" aria-label="Depremleri sırayla oynat"></button>
   <div id="serit-alan"><svg id="serit-svg" preserveAspectRatio="none"></svg><div id="imlec" hidden></div></div>
   <output id="serit-zaman"></output>
+</section>
+
+<section id="p-serit" aria-label="Parsel kayması, yıl yıl">
+  <button id="p-oynat" type="button" class="kare"></button>
+  <div class="p-orta">
+    <div id="p-cubuklar" aria-hidden="true"></div>
+    <input id="p-kaydir" type="range" min="0" max="1000" value="0" aria-label="Yıl">
+  </div>
+  <div class="p-okuma"><strong id="p-serit-yil"></strong><b id="p-serit-miktar"></b><small id="p-serit-hiz"></small></div>
+  <select id="p-tempo" aria-label="Oynatma hızı"><option value="1.2" selected>Yavaş</option><option value="0.6">Normal</option><option value="0.25">Hızlı</option></select>
 </section>
 
 <div id="p-bant" hidden><span id="p-bant-sayi">0 k&ouml;&#351;e</span><button type="button" id="p-bant-geri">Geri al</button><button type="button" id="p-bant-iptal">Vazge&ccedil;</button><button type="button" id="p-bant-bitir" class="ana">Bitir</button></div>

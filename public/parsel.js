@@ -1,5 +1,5 @@
 // "Parselim ne kadar kaydı?" sekmesi
-import { istasyonOku, parselKaydir, fayUzakligi, tmTers, otele } from './kayma.js';
+import { istasyonOku, parselKaydir, fayUzakligi, yilaBol, tmTers, otele } from './kayma.js';
 
 const ORNEKLER = [
   ['İç Anadolu (Yozgat)', 39.75, 34.85], ['Ege (Manisa)', 38.66, 27.36],
@@ -17,10 +17,12 @@ const uzaklik = (a, b, c, d) => Math.hypot((a - c) * 111.2, (b - d) * 111.2 * Ma
 const bicim = (x, k) => x.toLocaleString('tr-TR', { minimumFractionDigits: k, maximumFractionDigits: k });
 const boy = (m) => (m < 1 ? `${bicim(m * 100, 1)} cm` : `${bicim(m, 2)} m`);
 
-export function parselKur({ L, harita, css, el, $, bildir, dar, panelAc, faylar }) {
+export function parselKur({ L, harita, css, el, $, bildir, dar, azHareket, panelAc, faylar }) {
   const katman = L.layerGroup().addTo(harita);
   harita.createPane('parsel').style.zIndex = 460;
-  let ist = null, yukleme = null, koseler = [], ad = 'Çizilen parsel', ciziliyor = false, sonuc = null, kat = 1;
+  harita.createPane('parsel-yazi').style.zIndex = 470;
+  let ist = null, yukleme = null, koseler = [], ad = 'Çizilen parsel', ciziliyor = false, sonuc = null, kat = 1, sekmeAcik = false;
+  let oran = 1, kare = 0, adimlar = [], oynayan = null, istek = 0;
   const kayitlar = [];
   $('p-bitis').value = yil().toFixed(1);
 
@@ -32,20 +34,22 @@ export function parselKur({ L, harita, css, el, $, bildir, dar, panelAc, faylar 
   /* ---------- Çizim ---------- */
   function cizimModu(a) {
     ciziliyor = a;
+    if (a) istek++; // süren hesabı geçersiz kıl
     harita.getContainer().classList.toggle('cizim', a);
     harita.doubleClickZoom[a ? 'disable' : 'enable']();
     if (a) harita.closePopup();
     $('p-ciz').textContent = a ? 'Çizimi bitir' : 'Haritada çiz';
     $('p-ciz').setAttribute('aria-pressed', String(a));
     $('p-bant').hidden = !a;
+    seritGoster();
   }
   function bitir() {
     if (koseler.length < 3) { mesaj('En az 3 köşe gerekli. Haritaya tıklayarak köşe ekleyin.'); return; }
-    cizimModu(false); panelAc(true); hesapla();
+    cizimModu(false); hesapla();
   }
   $('p-ciz').addEventListener('click', () => {
     if (ciziliyor) return bitir();
-    koseler = []; sonuc = null; ad = 'Çizilen parsel';
+    koseler = []; sonuc = null; dur(); ad = 'Çizilen parsel';
     goster(); cizimModu(true); panelAc(false);
     mesaj(harita.getZoom() < 14 ? 'Önce yakınlaşın, sonra köşelere sırayla tıklayın.' : 'Köşelere sırayla tıklayın.');
   });
@@ -91,15 +95,23 @@ export function parselKur({ L, harita, css, el, $, bildir, dar, panelAc, faylar 
     if (koseler.length < 3) return;
     const t0 = Number($('p-baslangic').value.replace(',', '.')), t1 = Number($('p-bitis').value.replace(',', '.'));
     if (!(t0 >= 1950 && t0 <= 2100 && t1 >= 1950 && t1 <= 2100) || t0 === t1) { mesaj('Epoklar 1950 ile 2100 arasında ve birbirinden farklı olmalı.'); return; }
+    const no = ++istek;
     try { await hazirla(); } catch (h) { console.error(h); mesaj('GNSS hızları yüklenemedi. Yeniden deneyin.'); return; }
+    if (no !== istek || koseler.length < 3) return;
     sonuc = parselKaydir(ist, koseler, t0, t1, $('p-itrf').checked);
     if (!sonuc) { mesaj('Bu konum için hız hesaplanamadı.'); return; }
     Object.assign(sonuc, { ad, t0, t1, itrf: $('p-itrf').checked });
     sonuc.fay = faylar() ? fayUzakligi(faylar(), ...sonuc.merkez) : null;
-    mesaj(''); goster();
+    mesaj('');
+    dur();
+    adimlar = yilaBol(t0, t1);
+    oran = azHareket.matches ? 1 : 0;
+    oynayan = null; seritKur(); goster(); // önce çubuklar, sonra kare: sayıları aynı olmalı
+    if (dar.matches) panelAc(false); // mobilde animasyon görünsün
+    if (!azHareket.matches) oynat();
     if (yakinlas) {
       harita.fitBounds(L.latLngBounds(koseler).pad(1.4), dar.matches
-        ? { paddingTopLeft: [10, 10], paddingBottomRight: [10, 270], maxZoom: 18, animate: false }
+        ? { paddingTopLeft: [10, 10], paddingBottomRight: [10, 420], maxZoom: 18, animate: false }
         : { paddingTopLeft: [390, 10], paddingBottomRight: [20, 120], maxZoom: 18, animate: false });
     }
   }
@@ -117,24 +129,28 @@ export function parselKur({ L, harita, css, el, $, bildir, dar, panelAc, faylar 
 
   /* ---------- Gösterim ---------- */
   function goster() {
-    katman.clearLayers();
+    katman.clearLayers(); oynayan = null;
     $('p-sonuc').hidden = !sonuc;
+    seritGoster();
     if (!sonuc) return;
     const s = sonuc;
     const kosegen = Math.max(1, L.latLngBounds(koseler).getSouthWest().distanceTo(L.latLngBounds(koseler).getNorthEast()));
-    // Kayma, parsel köşegeninin en az %60'ı kadar görünecek yuvarlak bir abartı
-    const ham = s.kayma ? (0.6 * kosegen) / s.kayma : 1, us = 10 ** Math.floor(Math.log10(Math.max(1, ham)));
+    // Kayma, parsel köşegeninin yaklaşık %90'ı kadar görünecek yuvarlak bir abartı
+    const ham = s.kayma ? (0.9 * kosegen) / s.kayma : 1, us = 10 ** Math.floor(Math.log10(Math.max(1, ham)));
     kat = Math.max(1, Math.round(ham / us) * us);
-    const abartili = s.kose.map((k) => otele(k.eski[0], k.eski[1], k.de * kat, k.dn * kat));
     const o = { pane: 'parsel', interactive: false };
     katman.addLayer(L.polygon(koseler, { ...o, color: css('--yazi'), weight: 2, dashArray: '6 4', fillOpacity: 0.06 }));
-    katman.addLayer(L.polygon(abartili, { ...o, color: css('--parsel'), weight: 3, fillOpacity: 0.18 }));
+    oynayan = {
+      izler: s.kose.map((k) => L.polyline([k.eski, k.eski], { ...o, color: css('--parsel'), weight: 1.5, opacity: 0.8 }).addTo(katman)),
+      noktalar: adimlar.map((a) => L.circleMarker(yer(s.merkez, a.oran), { ...o, radius: 2.5, stroke: false, fillColor: css('--parsel'), fillOpacity: 0 }).addTo(katman)),
+      sinir: L.polygon(koseler, { ...o, color: css('--parsel'), weight: 3, fillOpacity: 0.18 }).addTo(katman),
+      etiket: L.marker(s.merkez, { ...o, pane: 'parsel-yazi', keyboard: false, icon: L.divIcon({ className: 'yil-etiket', iconSize: null, html: '<span></span>' }) }).addTo(katman),
+    };
     s.kose.forEach((k, i) => {
-      katman.addLayer(L.polyline([k.eski, abartili[i]], { ...o, color: css('--parsel'), weight: 1.5, opacity: 0.8 }));
       katman.addLayer(L.marker(k.eski, { ...o, keyboard: false, icon: L.divIcon({ className: 'kose-no', iconSize: [20, 20], html: String(i + 1) }) }));
     });
 
-    $('p-kayma').textContent = boy(s.kayma);
+    kareCiz();
     $('p-hata').textContent = `± ${boy(s.sKayma)} (1σ)`;
     $('p-yon').textContent = `${YONLER[Math.round(s.semt / 45) % 8]} yönünde${s.dt < 0 ? ' (geriye hesap)' : ''}`;
     $('p-abarti').textContent = kat > 1 ? `Haritadaki kayma ${kat.toLocaleString('tr-TR')} kat abartılı. Kesikli çizgi eski, dolu çizgi yeni sınır.` : 'Kesikli çizgi eski, dolu çizgi yeni sınır.';
@@ -145,10 +161,74 @@ export function parselKur({ L, harita, css, el, $, bildir, dar, panelAc, faylar 
       ['İstasyon', `${s.h.sayi}, en yakını ${bicim(s.h.enYakin, 1)} km`], ['Ağırlığı azaltılan', `${s.h.azaltilan}`],
       ['En yakın fay', s.fay === null ? 'bilinmiyor' : `${bicim(s.fay, 1)} km`],
     ].flatMap(([a, b]) => [el('dt', { textContent: a }), el('dd', { textContent: b })]));
+    $('p-yillar').replaceChildren(...adimlar.map((a) => el('tr', {}, ...[`${yilYaz(a.bas)} → ${yilYaz(a.son)}`, `${bicim(s.kayma * a.pay * 1000, 1)} mm`, `${bicim(s.kayma * a.oran * 100, 1)} cm`].map((t) => el('td', { textContent: t })))));
     $('p-uyari').replaceChildren(...uyarilar(s).map((t) => el('li', { textContent: t })));
     $('p-tablo-bas').textContent = `Köşeler, GRS80 TM 3°, DOM ${s.dom} (m)`;
     $('p-tablo').replaceChildren(...s.kose.map((k, i) => el('tr', {}, ...[i + 1, k.tmEski[0].toFixed(3), k.tmEski[1].toFixed(3), k.tmYeni[0].toFixed(3), k.tmYeni[1].toFixed(3)].map((t) => el('td', { textContent: t })))));
   }
+
+  /* ---------- Yıl yıl animasyon ---------- */
+  const yilYaz = (t) => (Math.abs(t - Math.round(t)) < 1e-6 ? String(Math.round(t)) : t.toFixed(1));
+  // Merkezin o orandaki abartılı yeri
+  function yer(m, o) { return otele(m[0], m[1], (sonuc.ve * sonuc.dt * kat * o) / 1000, (sonuc.vn * sonuc.dt * kat * o) / 1000); }
+  function kareCiz() {
+    if (!sonuc || !oynayan) return;
+    const s = sonuc, t = s.t0 + (s.t1 - s.t0) * oran;
+    const kose = s.kose.map((k) => otele(k.eski[0], k.eski[1], k.de * kat * oran, k.dn * kat * oran));
+    oynayan.sinir.setLatLngs(kose);
+    oynayan.izler.forEach((z, i) => z.setLatLngs([s.kose[i].eski, kose[i]]));
+    oynayan.noktalar.forEach((p, i) => p.setStyle({ fillOpacity: adimlar[i].oran <= oran + 1e-9 ? 1 : 0 }));
+    oynayan.etiket.setLatLng(yer(s.merkez, oran));
+    const yilMetni = oran >= 1 ? yilYaz(s.t1) : oran <= 0 ? yilYaz(s.t0) : String(Math.floor(t + 1e-9)), miktar = boy(s.kayma * oran);
+    const e = oynayan.etiket.getElement()?.firstElementChild;
+    if (e) e.textContent = `${yilMetni}: ${miktar}`;
+    $('p-kayma').textContent = miktar;
+    $('p-serit-yil').textContent = yilMetni;
+    $('p-serit-miktar').textContent = miktar;
+    $('p-kaydir').value = String(Math.round(oran * 1000));
+    $('p-kaydir').setAttribute('aria-valuetext', `${yilMetni}, ${miktar}`);
+    [...$('p-cubuklar').children].forEach((c, i) => {
+      const a = adimlar[i], bas = a.oran - a.pay;
+      c.firstElementChild.style.transform = `scaleY(${Math.max(0, Math.min(1, (oran - bas) / a.pay))})`;
+    });
+  }
+  function seritGoster() { document.body.classList.toggle('parsel-acik', Boolean(sekmeAcik && sonuc && !ciziliyor)); }
+  function seritKur() {
+    const s = sonuc, seyrek = Math.ceil(adimlar.length / (dar.matches ? 5 : 12));
+    $('p-cubuklar').replaceChildren(...adimlar.map((a, i) => {
+      const c = el('div', { title: `${yilYaz(a.bas)} → ${yilYaz(a.son)}: +${bicim(s.kayma * a.pay * 1000, 1)} mm, toplam ${bicim(s.kayma * a.oran * 100, 1)} cm` }, el('i'));
+      // Genişlik yılın payı, yükseklik o yılın sonundaki toplam kayma
+      c.style.flexGrow = String(a.pay); c.style.setProperty('--boy', `${Math.max(4, a.oran * 100)}%`);
+      if (i % seyrek === 0) c.append(el('small', { textContent: yilYaz(a.bas) }));
+      return c;
+    }));
+    $('p-serit-hiz').textContent = `Her yıl ${bicim(s.hiz, 1)} mm`;
+    oynatSimge();
+  }
+  function oynatSimge() {
+    $('p-oynat').innerHTML = kare ? '<svg viewBox="0 0 20 20" fill="currentColor"><path d="M5 4h3.500v12H5zM11.500 4H15v12h-3.500z"/></svg>' : '<svg viewBox="0 0 20 20" fill="currentColor"><path d="M6 3.500v13l11-6.500z"/></svg>';
+    $('p-oynat').setAttribute('aria-label', kare ? 'Duraklat' : 'Kaymayı yıl yıl oynat');
+  }
+  function dur() { cancelAnimationFrame(kare); kare = 0; oynatSimge(); }
+  function oynat() {
+    if (!sonuc) return;
+    cancelAnimationFrame(kare);
+    if (oran >= 1) oran = 0;
+    let once = performance.now();
+    const ileri = (an) => {
+      // Saniye / yıl; çok uzun aralıklarda toplam süre 90 saniyeyi geçmez
+      const toplam = Math.min(90, Math.max(3, Math.abs(sonuc.dt) * Number($('p-tempo').value))) * 1000;
+      oran = Math.min(1, oran + Math.min(100, Math.max(0, an - once)) / toplam);
+      once = an;
+      kareCiz();
+      if (oran >= 1) return dur();
+      kare = requestAnimationFrame(ileri);
+    };
+    kare = requestAnimationFrame(ileri);
+    oynatSimge();
+  }
+  $('p-oynat').addEventListener('click', () => (kare ? dur() : oynat()));
+  $('p-kaydir').addEventListener('input', (e) => { dur(); oran = Number(e.target.value) / 1000; kareCiz(); });
 
   /* ---------- Karşılaştırma ve CSV ---------- */
   $('p-ekle').addEventListener('click', () => {
@@ -168,5 +248,5 @@ export function parselKur({ L, harita, css, el, $, bildir, dar, panelAc, faylar 
     setTimeout(() => URL.revokeObjectURL(u), 5000);
   });
 
-  return { temaDegisti: () => (ciziliyor ? taslak() : goster()), sekme: (acik) => { if (acik) hazirla().catch(() => {}); else if (ciziliyor) { koseler = []; cizimModu(false); goster(); } } };
+  return { temaDegisti: () => (ciziliyor ? taslak() : goster()), sekme: (acik) => { sekmeAcik = acik; if (!acik) dur(); seritGoster(); if (acik) hazirla().catch(() => {}); else if (ciziliyor) { koseler = []; cizimModu(false); goster(); } } };
 }

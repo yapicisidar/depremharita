@@ -337,4 +337,4 @@ for (const [n, [s]] of sekmeler.entries()) {
 
 oynatSimge(); ciz(); faylariYukle(); al();
 const hava = havaKur({ L, harita, css, el, $, bildir, azHareket, dar, gitNokta });
-const parsel = parselKur({ L, harita, css, el, $, bildir, dar, panelAc, faylar: () => fayKatmani?.toGeoJSON().features });
+const parsel = parselKur({ L, harita, css, el, $, bildir, dar, azHareket, panelAc, faylar: () => fayKatmani?.toGeoJSON().features });

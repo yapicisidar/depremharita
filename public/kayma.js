@@ -147,6 +147,14 @@ export function parselKaydir(ist, koseler, t0, t1, itrf) {
   };
 }
 
+// Sabit hız: süre takvim yılı sınırlarından bölünür, her tam yıl eşit pay alır (uçlardaki kesirli yıllar oranlı).
+export function yilaBol(t0, t1) {
+  const yon = t1 > t0 ? 1 : -1, sinir = [t0];
+  for (let y = yon > 0 ? Math.floor(t0 + 1e-9) + 1 : Math.ceil(t0 - 1e-9) - 1; (t1 - y) * yon > 1e-9; y += yon) sinir.push(y);
+  sinir.push(t1);
+  return sinir.slice(1).map((son, i) => ({ bas: sinir[i], son, pay: (son - sinir[i]) / (t1 - t0), oran: (son - t0) / (t1 - t0) }));
+}
+
 export function fayUzakligi(faylar, lat, lon) { // km
   let en = Infinity;
   for (const f of faylar) {
