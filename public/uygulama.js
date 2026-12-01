@@ -1,5 +1,6 @@
 import { cozumle } from './kandilli.js';
 import { havaKur } from './hava.js';
+import { parselKur } from './parsel.js';
 
 const $ = (id) => document.getElementById(id);
 const SAAT = 3600e3;
@@ -41,7 +42,7 @@ try { tema = localStorage.getItem('tema') || tema; } catch {}
 document.documentElement.dataset.theme = tema;
 
 /* ---------- Harita ---------- */
-const harita = L.map('harita', { zoomControl: false, minZoom: 4, maxZoom: 13, zoomSnap: 0.25, maxBounds: [[2, 4], [58, 68]] });
+const harita = L.map('harita', { zoomControl: false, minZoom: 4, maxZoom: 19, zoomSnap: 0.25, maxBounds: [[2, 4], [58, 68]] });
 harita.on('zoomend', () => harita.getContainer().classList.toggle('uzak', harita.getZoom() < 5.4));
 L.control.zoom({ position: 'topright', zoomInTitle: 'Yakınlaştır', zoomOutTitle: 'Uzaklaştır' }).addTo(harita);
 const sinir = [[35.7, 25.7], [42.2, 44.9]];
@@ -320,18 +321,20 @@ $('tema').addEventListener('click', () => {
   tema = tema === 'light' ? 'dark' : 'light';
   document.documentElement.dataset.theme = tema;
   try { localStorage.setItem('tema', tema); } catch {}
-  fayKatmani?.setStyle(fayStili); ciz(); hava.temaDegisti();
+  fayKatmani?.setStyle(fayStili); ciz(); hava.temaDegisti(); parsel.temaDegisti();
 });
 dar.addEventListener('change', () => { panelAc(false); harita.invalidateSize(); turkiyeyeSig(); durum.oynatT = null; oynatDur(); ciz(); });
 
-const sekmeler = [['s-deprem', 'p-deprem'], ['s-hava', 'p-hava']];
+const sekmeler = [['s-deprem', 'p-deprem'], ['s-hava', 'p-hava'], ['s-parsel', 'p-parsel']];
 function sekmeSec(id) {
   for (const [s, p] of sekmeler) { $(s).setAttribute('aria-selected', String(s === id)); $(s).tabIndex = s === id ? 0 : -1; $(p).hidden = s !== id; }
+  parsel.sekme(id === 's-parsel');
 }
 for (const [n, [s]] of sekmeler.entries()) {
   $(s).addEventListener('click', () => sekmeSec(s));
-  $(s).addEventListener('keydown', (e) => { if (/^Arrow(Left|Right)$/.test(e.key)) { const d = sekmeler[1 - n][0]; sekmeSec(d); $(d).focus(); } });
+  $(s).addEventListener('keydown', (e) => { if (/^Arrow(Left|Right)$/.test(e.key)) { const d = sekmeler[(n + (e.key === 'ArrowRight' ? 1 : sekmeler.length - 1)) % sekmeler.length][0]; sekmeSec(d); $(d).focus(); } });
 }
 
 oynatSimge(); ciz(); faylariYukle(); al();
 const hava = havaKur({ L, harita, css, el, $, bildir, azHareket, dar, gitNokta });
+const parsel = parselKur({ L, harita, css, el, $, bildir, dar, panelAc, faylar: () => fayKatmani?.toGeoJSON().features });

@@ -26,7 +26,8 @@
 
     <div class="sekmeler" role="tablist" aria-label="Panel">
       <button type="button" role="tab" id="s-deprem" aria-controls="p-deprem" aria-selected="true">Depremler</button>
-      <button type="button" role="tab" id="s-hava" aria-controls="p-hava" aria-selected="false">Hava durumu</button>
+      <button type="button" role="tab" id="s-hava" aria-controls="p-hava" aria-selected="false">Hava</button>
+      <button type="button" role="tab" id="s-parsel" aria-controls="p-parsel" aria-selected="false">Parsel</button>
     </div>
 
     <div id="p-deprem" role="tabpanel" aria-labelledby="s-deprem">
@@ -62,10 +63,42 @@
       <ul id="hava-liste"></ul>
     </div>
 
+    <div id="p-parsel" role="tabpanel" aria-labelledby="s-parsel" hidden>
+      <h2>Parselim ne kadar kayd&#305;?</h2>
+      <p class="aciklama">Parselin k&ouml;&#351;elerini verin, yer kabu&#287;unun yava&#351; hareketiyle kaymas&#305; GNSS h&#305;zlar&#305;ndan hesaplans&#305;n.</p>
+      <div class="dugmeler"><button type="button" id="p-ciz" class="ana" aria-pressed="false">Haritada &ccedil;iz</button></div>
+      <details><summary>Koordinat gir</summary>
+        <label for="p-sistem">Sistem</label>
+        <select id="p-sistem"><option value="cog">Enlem, boylam (derece)</option><option value="27">TM 3&deg; Y, X, DOM 27</option><option value="30">TM 3&deg; Y, X, DOM 30</option><option value="33">TM 3&deg; Y, X, DOM 33</option><option value="36">TM 3&deg; Y, X, DOM 36</option><option value="39">TM 3&deg; Y, X, DOM 39</option><option value="42">TM 3&deg; Y, X, DOM 42</option><option value="45">TM 3&deg; Y, X, DOM 45</option></select>
+        <label for="p-metin">Her sat&#305;ra bir k&ouml;&#351;e</label>
+        <textarea id="p-metin" rows="4" spellcheck="false" placeholder="39.92010 32.85410"></textarea>
+        <div class="dugmeler"><button type="button" id="p-uygula">Hesapla</button></div>
+      </details>
+      <details><summary>&Ouml;rnek parseller (kurgusal)</summary><div class="dugmeler" id="p-ornekler"></div></details>
+      <div class="epok"><label>Ba&#351;lang&#305;&ccedil; epo&#287;u<input id="p-baslangic" inputmode="decimal" value="2005.0"></label><label>Biti&#351; epo&#287;u<input id="p-bitis" inputmode="decimal"></label></div>
+      <fieldset class="ref"><legend>Referans</legend>
+        <label><input type="radio" name="ref" id="p-itrf" checked><span>ITRF2014<small>Koordinat epo&#287;u fark&#305; i&ccedil;in</small></span></label>
+        <label><input type="radio" name="ref" id="p-avrasya"><span>Avrasya sabit<small>Anadolu'nun tektonik hareketi i&ccedil;in</small></span></label>
+      </fieldset>
+      <p id="p-mesaj" role="status"></p>
+      <div id="p-sonuc" hidden>
+        <p class="buyuk"><strong id="p-kayma"></strong><span id="p-hata"></span><em id="p-yon"></em></p>
+        <p id="p-abarti" class="aciklama"></p>
+        <ul id="p-uyari"></ul>
+        <dl id="p-bilgi"></dl>
+        <h3 id="p-tablo-bas"></h3>
+        <div class="tablo"><table><thead><tr><th>No</th><th>Y eski</th><th>X eski</th><th>Y yeni</th><th>X yeni</th></tr></thead><tbody id="p-tablo"></tbody></table></div>
+        <div class="dugmeler"><button type="button" id="p-ekle">Kar&#351;&#305;la&#351;t&#305;rmaya ekle</button><button type="button" id="p-csv">CSV indir</button></div>
+      </div>
+      <div id="p-karsi" hidden><h3>Kar&#351;&#305;la&#351;t&#305;rma</h3><div class="tablo"><table><thead><tr><th>Parsel</th><th>Epok</th><th>Referans</th><th>Kayma</th><th>1&sigma;</th></tr></thead><tbody id="p-karsi-govde"></tbody></table></div></div>
+      <p class="aciklama">E&#287;itim ama&ccedil;l&#305;d&#305;r, resm&icirc; s&#305;n&#305;r belirlemede kullan&#305;lamaz. Deprem an&#305;ndaki ani kaymalar&#305; ve yerel heyelan ya da &ccedil;&ouml;kmeleri kapsamaz.</p>
+    </div>
+
     <footer>
       <p>Deprem verisi: Boğaziçi Üniversitesi Kandilli Rasathanesi ve DAE, BDTİM. Hızlı çözümlerdir, yapay sarsıntı analizi yapılmamıştır. Son 500 kaydı kapsar.</p>
       <p>Faylar: <a href="https://github.com/GEMScienceTools/gem-global-active-faults" target="_blank" rel="noopener">GEM Global Active Faults</a> (Styron ve Pagani, 2020), CC BY-SA 4.0; Türkiye çevresine kırpıldı. Fay adı etiketleri yaklaşıktır.</p>
       <p>Hava: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). Hava modeli tahminidir, yakla&#351;&#305;k 75 km aral&#305;kl&#305; noktalardan ara de&#287;erlenir; &ouml;l&ccedil;&uuml;m veya radar de&#287;ildir.</p>
+      <p>GNSS h&#305;zlar&#305;: <a href="https://zenodo.org/records/7916022" target="_blank" rel="noopener">Kurt ve ark. (2023)</a>, CC BY 4.0. Plaka hareketi: ITRF2014 (Altamimi ve ark., 2017).</p>
       <p>Bu site resmî bir uyarı sistemi değildir. Acil durumda 112'yi arayın.</p>
     </footer>
   </div>
@@ -76,6 +109,8 @@
   <div id="serit-alan"><svg id="serit-svg" preserveAspectRatio="none"></svg><div id="imlec" hidden></div></div>
   <output id="serit-zaman"></output>
 </section>
+
+<div id="p-bant" hidden><span id="p-bant-sayi">0 k&ouml;&#351;e</span><button type="button" id="p-bant-geri">Geri al</button><button type="button" id="p-bant-iptal">Vazge&ccedil;</button><button type="button" id="p-bant-bitir" class="ana">Bitir</button></div>
 
 <div id="bildirim" role="status" aria-live="polite" hidden></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin></script>

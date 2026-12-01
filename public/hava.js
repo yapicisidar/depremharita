@@ -132,7 +132,11 @@ export function havaKur({ L, harita, css, el, $, bildir, azHareket, dar, gitNokt
     return p;
   }
   function yerlestir() {
-    if (!izgara || gizli) return;
+    if (!izgara) return;
+    // Izgara ~75 km aralıklı: parsel ölçeğinde animasyon anlamsız ve çizimi örter.
+    gizli = harita.getZoom() >= 12;
+    bolme.style.display = gizli ? 'none' : '';
+    if (gizli) { cancelAnimationFrame(kare); return; }
     const b = harita.getSize(), oran = Math.min(devicePixelRatio || 1, 1.5);
     G = b.x; Y = b.y;
     for (const [t, c] of [[tBoya, cBoya], [tRuzgar, cRuzgar], [tYagis, cYagis]]) {
