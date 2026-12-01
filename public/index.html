@@ -29,6 +29,7 @@
       <button type="button" role="tab" id="s-deprem" aria-controls="p-deprem" aria-selected="true">Depremler</button>
       <button type="button" role="tab" id="s-hava" aria-controls="p-hava" aria-selected="false">Hava</button>
       <button type="button" role="tab" id="s-parsel" aria-controls="p-parsel" aria-selected="false">Parsel</button>
+      <button type="button" role="tab" id="s-gnss" aria-controls="p-gnss" aria-selected="false">GNSS</button>
     </div>
 
     <div id="p-deprem" role="tabpanel" aria-labelledby="s-deprem">
@@ -101,10 +102,31 @@
       <p class="aciklama">E&#287;itim ama&ccedil;l&#305;d&#305;r, resm&icirc; s&#305;n&#305;r belirlemede kullan&#305;lamaz. Deprem an&#305;ndaki ani kaymalar&#305; ve yerel heyelan ya da &ccedil;&ouml;kmeleri kapsamaz.</p>
     </div>
 
+    <div id="p-gnss" role="tabpanel" aria-labelledby="s-gnss" hidden>
+      <h2>Model ölçümle uyuşuyor mu?</h2>
+      <p class="aciklama">Seçilen istasyon modelden çıkarılır, hızı komşularından tahmin edilir ve kendi günlük GNSS ölçümleriyle karşılaştırılır.</p>
+      <label class="koord">İstasyon<select id="g-ist"></select></label>
+      <p id="g-durum" role="status"><i></i><span></span></p>
+      <div id="g-sonuc" hidden>
+        <div class="tablo"><table><thead><tr><th>mm/yıl</th><th>Ölçüm</th><th>Model</th><th>Fark</th><th></th></tr></thead><tbody id="g-tablo"></tbody></table></div>
+        <div class="g-lejant"><span><i class="l-olcum"></i>Haftalık ölçüm</span><span><i class="l-kestirim"></i>Ölçüme uydurulan</span><span><i class="l-model"></i>Model</span></div>
+        <label class="anahtar"><input id="g-egim" type="checkbox">Yıllık hareketi çıkar, dalgalanmayı göster</label>
+        <div id="g-e" class="g-grafik"></div>
+        <div id="g-n" class="g-grafik"></div>
+        <h3 id="g-sicrama-bas">Kestirilen sıçramalar</h3>
+        <ul id="g-sicrama"></ul>
+        <p id="g-bilgi" class="aciklama"></p>
+      </div>
+      <div class="dugmeler"><button type="button" id="g-hepsi">Tüm istasyonları karşılaştır</button></div>
+      <div id="g-hepsi-sonuc" hidden><p id="g-hepsi-ozet"></p><div class="tablo"><table><thead><tr><th>İstasyon</th><th>Doğu farkı</th><th>Kuzey farkı</th><th></th></tr></thead><tbody id="g-hepsi-govde"></tbody></table></div></div>
+      <p class="aciklama">Ölçümler IGS20, model ITRF2014 referanslıdır; aradaki hız farkı küçüktür ve düzeltilmemiştir. Uyumlu: fark 2σ'dan küçük. Sigma zamanla ilişkili gürültüyü yaklaşık hesaba katar. Deprem sonrası yavaş kayma modellenmez.</p>
+    </div>
+
     <footer>
       <p>Deprem verisi: Boğaziçi Üniversitesi Kandilli Rasathanesi ve DAE, BDTİM. Hızlı çözümlerdir, yapay sarsıntı analizi yapılmamıştır. Son 500 kaydı kapsar.</p>
       <p>Faylar: <a href="https://github.com/GEMScienceTools/gem-global-active-faults" target="_blank" rel="noopener">GEM Global Active Faults</a> (Styron ve Pagani, 2020), CC BY-SA 4.0; Türkiye çevresine kırpıldı. Fay adı etiketleri yaklaşıktır.</p>
       <p>Hava: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). Hava modeli tahminidir, yakla&#351;&#305;k 75 km aral&#305;kl&#305; noktalardan ara de&#287;erlenir; &ouml;l&ccedil;&uuml;m veya radar de&#287;ildir.</p>
+      <p>Günlük GNSS çözümleri: <a href="https://geodesy.unr.edu/" target="_blank" rel="noopener">Nevada Jeodezi Laboratuvarı</a> (Blewitt, Hammond ve Kreemer, 2018, Eos 99).</p>
       <p>GNSS h&#305;zlar&#305;: <a href="https://zenodo.org/records/7916022" target="_blank" rel="noopener">Kurt ve ark. (2023)</a>, CC BY 4.0. Plaka hareketi: ITRF2014 (Altamimi ve ark., 2017).</p>
       <p>Uydu: Esri World Imagery (Esri, Vantor, Earthstar Geographics, GIS User Community). Görüntü güncel olmayabilir ve birkaç metre kayık olabilir.</p>
       <p>Bu site resmî bir uyarı sistemi değildir. Acil durumda 112'yi arayın.</p>

@@ -1,6 +1,7 @@
 import { cozumle } from './kandilli.js';
 import { havaKur } from './hava.js';
 import { parselKur } from './parsel.js';
+import { dogrulaKur } from './dogrula.js';
 
 const $ = (id) => document.getElementById(id);
 const SAAT = 3600e3;
@@ -354,7 +355,7 @@ $('tema').addEventListener('click', () => {
   try { localStorage.setItem('tema', tema); } catch {}
   renkYenile();
 });
-function renkYenile() { fayKatmani?.setStyle(fayStili); ciz(); hava.temaDegisti(); parsel.temaDegisti(); }
+function renkYenile() { fayKatmani?.setStyle(fayStili); ciz(); hava.temaDegisti(); parsel.temaDegisti(); dogrula.temaDegisti(); }
 $('uydu').addEventListener('click', () => {
   uyduAcik = !uyduAcik;
   try { localStorage.setItem('uydu', uyduAcik ? '1' : '0'); } catch {}
@@ -362,10 +363,10 @@ $('uydu').addEventListener('click', () => {
 });
 dar.addEventListener('change', () => { panelAc(false); harita.invalidateSize(); turkiyeyeSig(); durum.oynatT = null; oynatDur(); ciz(); });
 
-const sekmeler = [['s-deprem', 'p-deprem'], ['s-hava', 'p-hava'], ['s-parsel', 'p-parsel']];
+const sekmeler = [['s-deprem', 'p-deprem'], ['s-hava', 'p-hava'], ['s-parsel', 'p-parsel'], ['s-gnss', 'p-gnss']];
 function sekmeSec(id) {
   for (const [s, p] of sekmeler) { $(s).setAttribute('aria-selected', String(s === id)); $(s).tabIndex = s === id ? 0 : -1; $(p).hidden = s !== id; }
-  parsel.sekme(id === 's-parsel');
+  parsel.sekme(id === 's-parsel'); dogrula.sekme(id === 's-gnss');
 }
 for (const [n, [s]] of sekmeler.entries()) {
   $(s).addEventListener('click', () => sekmeSec(s));
@@ -375,3 +376,4 @@ for (const [n, [s]] of sekmeler.entries()) {
 oynatSimge(); ciz(); faylariYukle(); al();
 const hava = havaKur({ L, harita, css, el, $, bildir, azHareket, dar, gitNokta });
 const parsel = parselKur({ L, harita, css, el, $, bildir, dar, azHareket, panelAc, faylar: () => fayKatmani?.toGeoJSON().features, uyduMu: () => uyduAcik, zemin });
+const dogrula = dogrulaKur({ L, harita, css, el, $, bildir, dar, gitNokta });
